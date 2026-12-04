@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who are you? | 부스 예약</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#18202b;background:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;min-height:100vh;background:#fff;padding:28px 22px 40px;box-shadow:0 0 35px #1522380d}
+.brand{font-size:11px;letter-spacing:.14em;color:#718096;font-weight:800;text-align:center;margin-top:28px}
+h1{text-align:center;font-size:34px;letter-spacing:-1.5px;margin:12px 0 8px}
+.sub{text-align:center;color:#778292;font-size:14px;margin:0 0 30px}
+h2{font-size:20px;letter-spacing:-.5px;margin:6px 0 18px}
+.note{font-size:12px;color:#778292;line-height:1.6}
+.gender-grid,.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice,.slot{border:1.5px solid #e3e8ef;border-radius:17px;padding:19px 12px;background:#fff;cursor:pointer;text-align:center;font:inherit}
+.choice strong{display:block;margin-top:8px}.choice .emoji{font-size:29px}
+.choice.selected{border-color:#3979d6;background:#f0f6ff;box-shadow:0 0 0 2px #3979d61a}
+.choice.female.selected{border-color:#d66a9c;background:#fff3f8;box-shadow:0 0 0 2px #d66a9c1a}
+button.primary{width:100%;border:0;border-radius:14px;padding:16px;background:#202b3c;color:white;font-size:15px;font-weight:750;cursor:pointer;margin-top:20px}
+button.primary:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{border:0;background:transparent;color:#607086;padding:8px;cursor:pointer}
+.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}
+.pill{font-size:11px;padding:6px 10px;border-radius:30px;background:#eef3f8;color:#526174;font-weight:700}
+.slot{padding:16px 10px;text-align:left}.slot strong{display:block;font-size:16px}.slot small{display:block;color:#788596;margin-top:5px}
+.slot.selected{border-color:#3979d6;background:#f0f6ff}
+.slot.full{background:#f4f5f7;color:#9aa3af;cursor:not-allowed}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}
+input,select{width:100%;padding:13px 12px;border:1px solid #dfe5ec;border-radius:11px;font:inherit;background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.section{border-top:1px solid #edf0f4;margin-top:23px;padding-top:20px}
+.statsbox{background:#f7f8fa;border-radius:14px;padding:14px;margin-top:20px}
+.statsbox label{margin-top:12px}
+.radio-row{display:flex;gap:10px}.radio{flex:1;border:1px solid #dfe5ec;padding:12px;border-radius:10px;text-align:center;cursor:pointer;font-size:14px}
+.radio input{width:auto;margin-right:6px}
+.success{text-align:center;padding:28px 8px}.success .check{font-size:48px}
+.summary{background:#f6f8fb;border-radius:14px;padding:15px;text-align:left;line-height:1.9;font-size:14px}
+.footer{margin-top:30px;text-align:center;color:#9aa3af;font-size:11px}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="home">
+    <div class="brand">SCHOOL BOOTH RESERVATION</div>
+    <h1>Who are you?</h1>
+    <p class="sub">예약을 시작하기 전에 성별을 선택해 주세요.</p>
+    <div class="gender-grid">
+      <button class="choice" data-gender="남성"><span class="emoji">🙋‍♂️</span><strong>남성</strong></button>
+      <button class="choice female" data-gender="여성"><span class="emoji">🙋‍♀️</span><strong>여성</strong></button>
+    </div>
+    <button class="primary" id="start" disabled>시작하기 →</button>
+    <p class="note" style="text-align:center;margin-top:16px">시간대별 정원: 남성 4명 · 여성 4명</p>
+  </section>
+
+  <section id="booking" class="hidden">
+    <div class="topline"><button class="secondary" id="backHome">← 처음으로</button><span class="pill" id="genderPill"></span></div>
+    <h2>예약 시간을 선택하세요</h2>
+    <p class="note">선택한 성별의 시간대별 잔여 정원을 표시합니다.</p>
+    <div class="slots" id="slotList"></div>
+    <button class="primary" id="toForm" disabled>다음: 정보 입력</button>
+  </section>
+
+  <section id="form" class="hidden">
+    <div class="topline"><button class="secondary" id="backSlots">← 시간 선택</button><span class="pill">예약자 정보</span></div>
+    <h2>정보를 입력하세요</h2>
+    <div class="summary" id="chosenSummary"></div>
+    <label for="name">이름</label><input id="name" autocomplete="name" placeholder="이름 입력">
+    <div class="row">
+      <div><label for="grade">학년</label><select id="grade"><option value="">선택</option><option>1학년</option><option>2학년</option><option>3학년</option></select></div>
+      <div><label for="classNo">반</label><input id="classNo" inputmode="numeric" placeholder="반 입력"></div>
+    </div>
+    <div class="section">
+      <strong>익명 통계 이벤트 (선택)</strong>
+      <p class="note">통계 참여는 선택 사항입니다. 키·연애 경험 답변은 이름 및 학급 정보와 분리해 집계하도록 설계해야 합니다. 이 시안은 실제 저장을 하지 않습니다.</p>
+      <label for="height">키 (cm) · 필수</label><input id="height" type="number" min="50" max="250" required placeholder="예: 170">
+      <label>연애 경험</label>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="experience" value="있음">있음</label>
+        <label class="radio"><input type="radio" name="experience" value="없음">없음</label>
+      </div>
+    </div>
+    <button class="primary" id="submit">예약 정보 확인</button>
+  </section>
+
+  <section id="done" class="hidden success">
+    <div class="check">✓</div><h2>입력 정보 확인</h2>
+    <div class="summary" id="finalSummary"></div>
+    <button class="primary" id="restart">처음으로</button>
+  </section>
+  <div class="footer">SCHOOL BOOTH RESERVATION · DEMO</div>
+</main>
+<script>
+const state={gender:null,time:null};
+const femaleTimes=["10:00","10:30","11:00","11:30","12:00","12:30"];
+const maleTimes=femaleTimes.map(t=>{
+  const [h,m]=t.split(":").map(Number);
+  const total=h*60+m-5;
+  return `${String(Math.floor(total/60)).padStart(2,"0")}:${String(total%60).padStart(2,"0")}`;
+});
+// Demo-only counts. These reset when the page reloads and are not shared between visitors.
+const demoCounts={};
+[...femaleTimes,...maleTimes].forEach(t=>demoCounts[t]={남성:0,여성:0});
+const $=id=>document.getElementById(id);
+function show(id){["home","booking","form","done"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+document.querySelectorAll("[data-gender]").forEach(btn=>btn.addEventListener("click",()=>{
+  state.gender=btn.dataset.gender;
+  document.querySelectorAll("[data-gender]").forEach(b=>b.classList.toggle("selected",b===btn));
+  $("start").disabled=false;
+}));
+$("start").onclick=()=>{ $("genderPill").textContent=state.gender+" 선택"; renderSlots(); show("booking"); };
+$("backHome").onclick=()=>show("home");
+function renderSlots(){
+  $("slotList").innerHTML="";
+  const availableTimes=state.gender==="남성"?maleTimes:femaleTimes;
+  availableTimes.forEach(t=>{
+    const count=demoCounts[t][state.gender],remaining=4-count;
+    const b=document.createElement("button");b.className="slot"+(remaining===0?" full":"")+(state.time===t?" selected":"");
+    b.disabled=remaining===0;
+    b.innerHTML=`<strong>${t}</strong><small>${remaining===0?"마감":`잔여 ${remaining}명`}</small>`;
+    b.onclick=()=>{state.time=t;renderSlots();$("toForm").disabled=false;};
+    $("slotList").appendChild(b);
+  });
+}
+$("toForm").onclick=()=>{ $("chosenSummary").textContent=`${state.gender} · ${state.time} 예약`;show("form"); };
+$("backSlots").onclick=()=>show("booking");
+$("submit").onclick=()=>{
+  const name=$("name").value.trim(),grade=$("grade").value,cls=$("classNo").value.trim();
+  if(!name||!grade||!cls){alert("이름, 학년, 반을 입력해 주세요.");return;}
+  const h=$("height").value;
+  if(!h){alert("키를 입력해 주세요.");return;}
+  if(Number(h)<50||Number(h)>250){alert("키를 확인해 주세요.");return;}
+  const exp=document.querySelector('input[name="experience"]:checked')?.value;
+  if(!exp){alert("연애 경험 유무를 선택해 주세요.");return;}
+  $("finalSummary").innerHTML="";
+  const lines=[`예약 시간: ${state.time}`,`성별: ${state.gender}`,`이름: ${escapeHtml(name)}`,`학년/반: ${grade} ${escapeHtml(cls)}반`,`통계 이벤트: ${h?escapeHtml(h)+"cm":"키 미입력"} · 연애 경험 ${exp}`];
+  lines.forEach(line=>{const p=document.createElement("div");p.textContent=line;$("finalSummary").appendChild(p);});
+  show("done");
+};
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("restart").onclick=()=>{state.gender=null;state.time=null;$("start").disabled=true;document.querySelectorAll("[data-gender]").forEach(b=>b.classList.remove("selected"));["name","classNo","height"].forEach(id=>$(id).value="");$("grade").value="";document.querySelectorAll('input[name="experience"]').forEach(x=>x.checked=false);$("toForm").disabled=true;show("home");};
+</script>
+</body></html>
